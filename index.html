@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Stress & Decision-Making Among Students</title>
+
+<style>
+
+    body {
+
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+        background: linear-gradient(to right, #a8edea, #fed6e3);
+
+        display: flex;
+
+        flex-direction: column;
+
+        align-items: center;
+
+        padding: 40px 20px;
+
+    }
+
+
+
+    h1 {
+
+        color: #333;
+
+        text-align: center;
+
+    }
+
+
+
+    .question {
+
+        margin: 20px 0;
+
+        font-size: 18px;
+
+        max-width: 600px;
+
+        text-align: left;
+
+    }
+
+
+
+    select {
+
+        padding: 5px 10px;
+
+        border-radius: 5px;
+
+        border: 1px solid #aaa;
+
+        font-size: 16px;
+
+        margin-top: 10px;
+
+    }
+
+
+
+    button {
+
+        margin: 10px 5px;
+
+        padding: 10px 25px;
+
+        font-size: 16px;
+
+        border: none;
+
+        border-radius: 25px;
+
+        background-color: #ff6f91;
+
+        color: white;
+
+        cursor: pointer;
+
+        transition: 0.3s;
+
+    }
+
+
+
+    button:hover {
+
+        background-color: #ff4b69;
+
+    }
+
+
+
+    #output {
+
+        margin-top: 25px;
+
+        padding: 20px;
+
+        border-radius: 15px;
+
+        background-color: rgba(255,255,255,0.8);
+
+        box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+
+        font-size: 18px;
+
+        text-align: center;
+
+        max-width: 600px;
+
+    }
+
+</style>
+
+</head>
+
+<body>
+
+
+
+<h1>Stress & Decision-Making Questionnaire</h1>
+
+
+
+<div id="questionContainer" class="question"></div>
+
+
+
+<div>
+
+    <button id="prevBtn" onclick="prevQuestion()">Previous</button>
+
+    <button id="nextBtn" onclick="nextQuestion()">Next</button>
+
+</div>
+
+
+
+<div id="output"></div>
+
+
+
+<script>
+
+const questions = [
+
+    "1. I feel overwhelmed when I have to make important academic decisions.",
+
+    "2. Stress affects my ability to plan my studies effectively.",
+
+    "3. I make impulsive decisions when I am stressed.",
+
+    "4. I procrastinate more when I feel stressed.",
+
+    "5. I find it difficult to prioritize tasks under pressure.",
+
+    "6. Stress negatively impacts my exam performance.",
+
+    "7. I seek advice from others when I feel stressed about decisions.",
+
+    "8. I feel confident making decisions even when under pressure.", // reverse scored
+
+    "9. I often regret choices I made while stressed.",
+
+    "10. I try to manage my stress before making important decisions."
+
+];
+
+
+
+let answers = Array(questions.length).fill(1);
+
+let current = 0;
+
+
+
+function showQuestion() {
+
+    document.getElementById("questionContainer").innerHTML = `
+
+        ${questions[current]}<br>
+
+        <select id="qSelect" onchange="saveAnswer()">
+
+            <option value="1" ${answers[current]==1?'selected':''}>1 - Never</option>
+
+            <option value="2" ${answers[current]==2?'selected':''}>2 - Rarely</option>
+
+            <option value="3" ${answers[current]==3?'selected':''}>3 - Sometimes</option>
+
+            <option value="4" ${answers[current]==4?'selected':''}>4 - Often</option>
+
+            <option value="5" ${answers[current]==5?'selected':''}>5 - Always</option>
+
+        </select>
+
+    `;
+
+
+
+    document.getElementById("prevBtn").style.display = current === 0 ? "none" : "inline-block";
+
+    document.getElementById("nextBtn").textContent = current === questions.length - 1 ? "Finish" : "Next";
+
+}
+
+
+
+function saveAnswer() {
+
+    let val = parseInt(document.getElementById("qSelect").value);
+
+    answers[current] = val;
+
+}
+
+
+
+function nextQuestion() {
+
+    if (current < questions.length - 1) {
+
+        current++;
+
+        showQuestion();
+
+    } else {
+
+        calculateStress();
+
+    }
+
+}
+
+
+
+function prevQuestion() {
+
+    if (current > 0) {
+
+        current--;
+
+        showQuestion();
+
+    }
+
+}
+
+
+
+function calculateStress() {
+
+    // Reverse score Q8 (index 7)
+
+    let total = answers.reduce((sum, val, idx) => idx === 7 ? sum + (6 - val) : sum + val, 0);
+
+    let stressScore = Math.round((total / 50) * 100);
+
+
+
+    let category = "";
+
+    let advice = "";
+
+
+
+    if (stressScore < 40) {
+
+        category = "Low Stress / Good Decision-Making";
+
+        advice = "You are managing stress well and making sound decisions!";
+
+    } else if (stressScore < 55) {
+
+        category = "Moderate Stress / Safe Yet";
+
+        advice = "Keep monitoring stress and consult friends when making important decisions.";
+
+    } else if (stressScore < 70) {
+
+        category = "Moderate-High Stress / Decision Impacted";
+
+        advice = "Stress may start affecting your choices; take breaks and plan carefully.";
+
+    } else if (stressScore < 90) {
+
+        category = "High Stress / Risky Decisions";
+
+        advice = "Stress strongly affects your decision-making; practice stress-relief strategies.";
+
+    } else {
+
+        category = "Very High Stress / Urgent Action Needed";
+
+        advice = "Your stress level is very high and decision-making may be impaired. Seek professional guidance!";
+
+    }
+
+
+
+    document.getElementById("output").innerHTML = `
+
+        <strong>Stress & Decision-Making Score:</strong> ${stressScore} (${category})<br>
+
+        <strong>Advice:</strong> ${advice}
+
+    `;
+
+}
+
+
+
+showQuestion();
+
+</script>
+
+
+
+</body>
+
+</html>
